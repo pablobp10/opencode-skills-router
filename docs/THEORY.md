@@ -55,10 +55,35 @@ Los nombres de las 685 skills cuestan 14.893 chars (~3.723 tokens): mantenerlos 
 
 Las diferencias entre BM25/BM25+/BM25L están dentro del intervalo de confianza bootstrap del 95 %, así que no son significativas.
 
+## 5b. Acortadores y K adaptativo (segunda ronda)
+
+Acortadores medidos con consultas `indep` (BM25):
+
+| Acortador | cap 120 | cap 160 | cap 200 |
+|---|---:|---:|---:|
+| template | 9,2 % | 16,1 % | 25,5 % |
+| greedy IDF | 5,6 % | 50,9 % | 67,4 % |
+| **MMR (IDF + novedad)** | 5,6 % | **61,2 %** | **68,4 %** |
+| tags (frase + palabras clave) | 26,6 % | 33,3 % | 42,1 % |
+
+MMR gana a greedy porque penaliza la redundancia entre frases elegidas. Aun así, ningún acortador se acerca a la selección (99,8 %).
+
+K adaptativo (descripciones completas, BM25):
+
+| Estrategia | recall | K medio | payload |
+|---|---:|---:|---:|
+| fijo K=10 | 99,3 % | 10 | 4.713 chars |
+| fijo K=20 | 99,8 % | 20 | 9.426 chars |
+| **ratio ≥ 0,5·máx** | **100 %** | **6,1** | **2.886 chars (~720 tok)** |
+| ratio ≥ 0,3·máx | 100 % | 9,2 | 4.352 chars |
+| masa 90 % | 100 % | 40 | 18.853 chars |
+
+La estrategia ganadora muestra solo las descripciones cuyo score supera la mitad del mejor: en promedio 6, y recupera el 100 % de este conjunto de consultas.
+
 ## 6. Arquitectura recomendada
 
 1. Mantener **todos los ids** en el listado (invocabilidad total, ~3,7k tokens).
-2. Añadir las **descripciones completas de las top-K** (K=10–20) según BM25 sobre el mensaje del usuario: 99,3–99,8 % de recall con 1,2–2,4k tokens.
+2. Añadir las **descripciones completas de las top-K** según BM25 sobre el mensaje del usuario, con **K adaptativo** (score ≥ 0,5·máximo): recall 100 % con K medio 6,1 (~720 tokens). K fijo 10–20 como alternativa conservadora (99,3–99,8 %).
 3. Dejar el **índice completo** accesible con `grep`/`search` como respaldo: el 0,2–0,7 % restante se recupera bajo demanda.
 4. **No** usar embeddings estáticos para la primera etapa ni RM3 ni rerank semántico con estos modelos: empeoran.
 
