@@ -1,0 +1,72 @@
+# Teoría y resultados del enrutado de skills
+
+Fecha: 2026-12-22. Datos crudos: `docs/lab-results.jsonl` (65 experimentos).
+
+## 1. Qué se mide
+
+- **recall@K**: probabilidad de que la skill correcta esté entre las K mostradas al modelo. Si está, el modelo puede elegirla; si no, es invisible.
+- **payload**: caracteres del bloque de skills por petición (÷4 ≈ tokens).
+- No se mide la elección final del modelo: recall@K es una cota superior honesta y no depende del modelo gratuito del momento.
+
+## 2. La fuga metodológica
+
+Las evaluaciones iniciales usaban como consulta la primera frase de la propia descripción de la skill. Eso es una fuga: el documento contiene literalmente la consulta.
+
+| Conjunto de consultas | BM25 con descripciones completas |
+|---|---:|
+| `leaky` (primera frase + disparador) | 99,5 % R@1 |
+| `indep` (disparador sin términos de la primera frase ni del nombre) | 95,3 % R@1 |
+
+Lección: cualquier número de enrutado debe medirse con consultas independientes.
+
+## 3. Teoría
+
+- **El enrutado es, sobre todo, coincidencia léxica de términos raros.** BM25 con IDF captura eso: «ViewState» o «smuggling» identifican una skill; «comprehensive methodology» no.
+- **Los embeddings estáticos no sustituyen al léxico en este corpus.** Con consultas honestas: potion-2M 81,8 % y potion-8M 90,6 % en top-20, frente a 99,8 % de BM25. Ayudan con paráfrasis (en el conjunto con fuga eran los mejores en disparadores), pero pierden los términos técnicos exactos.
+- **Comprimir ≠ seleccionar.** Comprimir reduce la información de *todas* las skills; seleccionar concentra el presupuesto en las pocas relevantes. Con el mismo presupuesto de contexto, seleccionar gana por mucho.
+- **Expansión de consulta (RM3) no ayuda aquí**: los términos de pseudo-relevancia meten ruido porque las descripciones comparten vocabulario genérico (86,5 % R@1).
+- **Rerank semántico del top-20 tampoco**: reordena candidatos ya buenos con una señal más débil (64,2 %).
+
+## 4. Resultados por arquitectura (consultas `indep`, BM25)
+
+| Arquitectura | K | recall@K | payload |
+|---|---:|---:|---:|
+| Listado completo | 685 | 100 % | ~98k tokens |
+| Todas recortadas (greedy 160) | 685 | 100 % | 25.630 tok |
+| **Solo top-K completas** | 5 | 98,1 % | **589 tok** |
+| **Solo top-K completas** | 10 | 99,3 % | **1.178 tok** |
+| **Solo top-K completas** | 20 | **99,8 %** | **2.356 tok** |
+| Nombres de todas + top-20 completas | 20 | 99,8 % | 6.080 tok |
+| Nombres de todas + top-20 cortas | 20 | 99,8 % | 4.472 tok |
+
+Los nombres de las 685 skills cuestan 14.893 chars (~3.723 tokens): mantenerlos preserva la posibilidad de invocar cualquier skill por nombre, aunque su descripción no se muestre.
+
+## 5. Otras variantes probadas (consultas `indep`, documento completo)
+
+| Método | R@1 |
+|---|---:|
+| BM25 | 95,3 % |
+| BM25+ | 95,5 % |
+| BM25L | 95,5 % |
+| TF-IDF coseno | 92,9 % |
+| BM25 con stemming | 94,8 % |
+| BM25 con peso ×3 del nombre | 95,1 % |
+| n-gramas de caracteres (3) | 79,2 % |
+
+Las diferencias entre BM25/BM25+/BM25L están dentro del intervalo de confianza bootstrap del 95 %, así que no son significativas.
+
+## 6. Arquitectura recomendada
+
+1. Mantener **todos los ids** en el listado (invocabilidad total, ~3,7k tokens).
+2. Añadir las **descripciones completas de las top-K** (K=10–20) según BM25 sobre el mensaje del usuario: 99,3–99,8 % de recall con 1,2–2,4k tokens.
+3. Dejar el **índice completo** accesible con `grep`/`search` como respaldo: el 0,2–0,7 % restante se recupera bajo demanda.
+4. **No** usar embeddings estáticos para la primera etapa ni RM3 ni rerank semántico con estos modelos: empeoran.
+
+Total: ~5–6k tokens de contexto base en lugar de ~98k, con la misma invocabilidad.
+
+## 7. Próximos experimentos
+
+- Cuantizar potion-8M a int8 (~7,5 MB) y repetir; sigue siendo peor que BM25 en top-20, pero puede servir como desempate.
+- Cross-encoder minúsculo para rerank (no disponible aún en rango de tamaño).
+- Consultas generadas por un LLM (más realistas que las derivadas de descripciones).
+- K adaptativo según la longitud del mensaje o la entropía del ranking.
