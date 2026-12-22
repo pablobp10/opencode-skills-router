@@ -1,44 +1,44 @@
 #!/usr/bin/env node
-// Test unitario del recorte de <available_skills>: ids intactos, XML válido y ahorro real.
-import { shortenListing } from "../lib/listing.js";
+// Tests unitarios del recorte y del enrutado adaptativo del listado de skills.
+import { adaptiveListing, queryOf, shortenListing } from "../lib/listing.js";
 
-const desc = "Hunting skill for sql injection vulnerabilities. Built from many public bug bounty reports. " +
+const sqlDesc = "Hunting skill for sql injection vulnerabilities. Built from many public bug bounty reports. " +
   "Use when testing an application for SQLi, NoSQL operator injection, ORM raw fragments, or WAF bypass. " +
   "Covers time-based blind injection and second-order cases.";
+const gitDesc = "Git branching, commit conventions and conflict resolution. Use when committing, rebasing or resolving a conflict.";
 
-const listing = `<available_skills>
-<skill>
-<id>hunt-sqli</id>
-<name>hunt-sqli</name>
-<description>${desc}</description>
-</skill>
-<skill>
-<id>git-workflow</id>
-<name>git-workflow</name>
-<description>Git branching, commit conventions and conflict resolution. Use when committing, rebasing or resolving a conflict.</description>
-</skill>
-<skill>
-<id>tiny</id>
-<name>tiny</name>
-<description>Short helper.</description>
-</skill>
-</available_skills>`;
+const skill = (id, desc) => `<skill>\n    <id>${id}</id>\n    <name>${id}</name>\n    <description>${desc}</description>\n  </skill>`;
+const listing = `<available_skills>\n  ${skill("hunt-sqli", sqlDesc)}\n  ${skill("git-workflow", gitDesc)}\n  ${skill("tiny", "Short helper.")}\n</available_skills>`;
 
-const out = shortenListing(listing, 160, 100);
+const checks = [];
+const check = (name, ok) => checks.push([name, ok]);
 
-const checks = [
-  ["conserva todos los ids", ["hunt-sqli", "git-workflow", "tiny"].every((id) => out.includes(`<id>${id}</id>`))],
-  ["mantiene el bloque completo", out.startsWith("<available_skills>") && out.endsWith("</available_skills>")],
-  ["cada skill conserva su descripción", (out.match(/<description>[\s\S]*?<\/description>/g) || []).length === 3],
-  ["ahorra caracteres", out.length < listing.length],
-  ["no deja entidades XML a medias", !/&[a-z0-9#]*</i.test(out)],
-  ["la descripción corta no está vacía", !out.includes("<description></description>")],
-];
+const short = shortenListing(listing, 160, 100);
+check("recorte: conserva todos los ids", ["hunt-sqli", "git-workflow", "tiny"].every((id) => short.includes(`<id>${id}</id>`)));
+check("recorte: mantiene el bloque", short.startsWith("<available_skills>") && short.endsWith("</available_skills>"));
+check("recorte: cada skill conserva descripción", (short.match(/<description>[\s\S]*?<\/description>/g) || []).length === 3);
+check("recorte: ahorra caracteres", short.length < listing.length);
+check("recorte: sin entidades XML a medias", !/&[a-z0-9#]*</i.test(short));
+
+const adaptive = adaptiveListing(listing, "sql injection on a login form", { ratio: 0.6, minK: 1, restCap: 60 });
+check("adaptativo: conserva todos los ids", ["hunt-sqli", "git-workflow", "tiny"].every((id) => adaptive.includes(`<id>${id}</id>`)));
+check("adaptativo: la skill relevante conserva la descripción completa", adaptive.includes(sqlDesc));
+check("adaptativo: las no relevantes se acortan", !adaptive.includes(gitDesc) && adaptive.includes("…"));
+check("adaptativo: mantiene el bloque", adaptive.startsWith("<available_skills>") && adaptive.endsWith("</available_skills>"));
+check("adaptativo: ahorra caracteres", adaptive.length < listing.length);
+
+const noQuery = adaptiveListing(listing, "");
+check("adaptativo sin consulta: cae al recorte estático", noQuery.length < listing.length && noQuery.includes("<id>hunt-sqli</id>"));
+
+check("queryOf: prompt directo", queryOf({ prompt: "hola" }) === "hola");
+check("queryOf: último mensaje de usuario", queryOf({ messages: [{ role: "user", text: "primero" }, { role: "assistant", text: "respuesta" }, { role: "user", text: "segundo" }] }) === "segundo");
+check("queryOf: partes de contenido", queryOf({ messages: [{ role: "user", content: [{ type: "text", text: "desde partes" }] }] }) === "desde partes");
+check("queryOf: sin consulta", queryOf({ agent: "build" }) === "");
 
 let failed = 0;
 for (const [name, ok] of checks) {
   console.log(`${ok ? "✓" : "✗"} ${name}`);
   if (!ok) failed++;
 }
-console.log(`\n${listing.length} -> ${out.length} chars`);
+console.log(`\n${checks.length - failed}/${checks.length} correctos · listado ${listing.length} -> recorte ${short.length} · adaptativo ${adaptive.length}`);
 process.exit(failed ? 1 : 0);

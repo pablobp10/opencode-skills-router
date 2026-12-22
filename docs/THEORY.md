@@ -99,6 +99,15 @@ Umbral recomendado: **0,6**. Por debajo se paga contexto de más sin ganar recal
 
 Total: ~5–6k tokens de contexto base en lugar de ~98k, con la misma invocabilidad.
 
+## 6b. Cuantización int8 (potion-base-8M)
+
+| Precisión | R@1 | R@5 | R@20 | Tamaño |
+|---|---:|---:|---:|---:|
+| fp32 | 73,2 % | 85,4 % | 91,0 % | 30,24 MB |
+| **int8** | **73,2 %** | **85,4 %** | **91,4 %** | **7,68 MB** |
+
+La cuantización por fila no pierde calidad (error medio absoluto 0,047) y deja el modelo dentro del rango 2–10 MB. Sigue siendo peor que BM25 para la primera etapa, pero es un buen desempate barato.
+
 ## 7. Próximos experimentos
 
 - Cuantizar potion-8M a int8 (~7,5 MB) y repetir; sigue siendo peor que BM25 en top-20, pero puede servir como desempate.

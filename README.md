@@ -40,8 +40,14 @@ labins --type npm @pablobp10/opencode-skills-router
 
 | Variable | Por defecto | Efecto |
 |---|---:|---|
-| `SKILLS_ROUTER_CAP` | 160 | Longitud máxima de cada descripción recortada |
+| `SKILLS_ROUTER_RATIO` | 0.6 | K adaptativo: se muestran completas las skills con score ≥ ratio · máximo |
+| `SKILLS_ROUTER_MAX_K` | 40 | Tope de descripciones completas |
+| `SKILLS_ROUTER_MIN_K` | 3 | Mínimo de descripciones completas |
+| `SKILLS_ROUTER_REST_CAP` | 60 | Longitud a la que se acorta el resto cuando hay consulta |
+| `SKILLS_ROUTER_CAP` | 160 | Longitud máxima de cada descripción en el recorte estático |
 | `SKILLS_ROUTER_LEAD` | 100 | Presupuesto de la primera frase |
+
+Con el mensaje del usuario disponible en el hook, el plugin enruta: conserva todas las entradas y deja completas las top-K (medido: 100 % de recall en el conjunto independiente con K medio 3,7, ~4,2k tokens en total incluyendo todos los nombres). Sin consulta, cae al recorte estático.
 
 ## Resultados medidos
 

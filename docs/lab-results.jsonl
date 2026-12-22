@@ -126,3 +126,5 @@
 {"exp": "adaptive-ratio-sweep", "ratio": 0.6, "queries": 534, "recall": 1.0, "mean_k": 3.74, "payload_chars": 1764, "payload_with_names_chars": 16657}
 {"exp": "adaptive-ratio-sweep", "ratio": 0.7, "queries": 534, "recall": 0.9981, "mean_k": 3.47, "payload_chars": 1637, "payload_with_names_chars": 16530}
 {"exp": "adaptive-ratio-sweep", "ratio": 0.8, "queries": 534, "recall": 0.9925, "mean_k": 3.29, "payload_chars": 1550, "payload_with_names_chars": 16443}
+{"exp": "quantization", "model": "potion-base-8M", "precision": "fp32", "dim": 256, "r1": 0.7322, "r5": 0.8539, "r20": 0.9101, "bytes": 30236672, "mean_abs_error": 0}
+{"exp": "quantization", "model": "potion-base-8M", "precision": "int8", "dim": 256, "r1": 0.7322, "r5": 0.8539, "r20": 0.9139, "bytes": 7677280, "mean_abs_error": 0.04681}

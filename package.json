@@ -1,6 +1,6 @@
 {
   "name": "@pablobp10/opencode-skills-router",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Zero-dependency OpenCode plugin: routes and shortens the skills listing in context (BM25 + tiny static embedder + RRF), keeping every skill callable.",
   "type": "module",
   "main": "index.js",
