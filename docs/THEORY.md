@@ -97,7 +97,15 @@ Umbral recomendado: **0,6**. Por debajo se paga contexto de más sin ganar recal
 3. Dejar el **índice completo** accesible con `grep`/`search` como respaldo: el 0,2–0,7 % restante se recupera bajo demanda.
 4. **No** usar embeddings estáticos para la primera etapa ni RM3 ni rerank semántico con estos modelos: empeoran.
 
-Total: ~5–6k tokens de contexto base en lugar de ~98k, con la misma invocabilidad.
+Aplicado al listado real de 679 skills (414.072 chars, ~103,5k tokens):
+
+| Versión | chars | tokens | ahorro |
+|---|---:|---:|---:|
+| 0.0.1 todas recortadas | 187.195 | ~46,8k | 54,8 % |
+| **0.0.2 adaptativa compacta** | **33.153** | **~8,3k** | **92,0 %** |
+| 0.0.2 sin consulta (fallback) | 187.195 | ~46,8k | 54,8 % |
+
+Con K medio 3,89 y la skill correcta con descripción completa en el 100 % de las consultas de prueba. El formato compacto (una línea por skill, sin `<name>` si repite el id y sin `<description>` fuera del top-K) es lo que marca la diferencia frente al XML indentado.
 
 ## 6b. Cuantización int8 (potion-base-8M)
 

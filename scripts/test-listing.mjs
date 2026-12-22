@@ -27,6 +27,12 @@ check("adaptativo: las no relevantes se acortan", !adaptive.includes(gitDesc) &&
 check("adaptativo: mantiene el bloque", adaptive.startsWith("<available_skills>") && adaptive.endsWith("</available_skills>"));
 check("adaptativo: ahorra caracteres", adaptive.length < listing.length);
 
+const lean = adaptiveListing(listing, "sql injection on a login form", { ratio: 0.6, minK: 1 });
+check("adaptativo compacto: solo la relevante conserva descripción", (lean.match(/<description>/g) || []).length === 1 && lean.includes(sqlDesc));
+check("adaptativo compacto: una línea por skill", (lean.match(/<skill>/g) || []).length === 3 && !lean.includes("\n    <id>"));
+check("adaptativo compacto: más pequeño que el no compacto", lean.length < adaptive.length);
+check("adaptativo compacto: conserva todos los ids", ["hunt-sqli", "git-workflow", "tiny"].every((id) => lean.includes(`<id>${id}</id>`)));
+
 const noQuery = adaptiveListing(listing, "");
 check("adaptativo sin consulta: cae al recorte estático", noQuery.length < listing.length && noQuery.includes("<id>hunt-sqli</id>"));
 
