@@ -2,7 +2,3 @@ node_modules/
 __pycache__/
 *.pyc
 *.log
-
-# Pesos descargados (se regeneran con scripts/export_data.py) y salidas generadas.
-models/
-out/
