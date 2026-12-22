@@ -1,0 +1,8 @@
+{
+  "vocab": 29528,
+  "dim": 64,
+  "quantization": "int8 per row",
+  "mean_abs_error": 0.045788,
+  "source": "minishlab/potion-base-2M",
+  "metadata": {}
+}
