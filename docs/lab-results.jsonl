@@ -119,3 +119,10 @@
 {"exp": "adaptive-k", "method": "ratio-0.5", "r1": 1.0, "mean_k": 6.1, "avg_chars": 2886.0}
 {"exp": "adaptive-k", "method": "ratio-0.3", "r1": 1.0, "mean_k": 9.2, "avg_chars": 4352.0}
 {"exp": "adaptive-k", "method": "masa-90%", "r1": 1.0, "mean_k": 40.0, "avg_chars": 18853.0}
+{"exp": "adaptive-ratio-sweep", "ratio": 0.2, "queries": 534, "recall": 1.0, "mean_k": 14.86, "payload_chars": 7004, "payload_with_names_chars": 21897}
+{"exp": "adaptive-ratio-sweep", "ratio": 0.3, "queries": 534, "recall": 1.0, "mean_k": 7.93, "payload_chars": 3735, "payload_with_names_chars": 18628}
+{"exp": "adaptive-ratio-sweep", "ratio": 0.4, "queries": 534, "recall": 1.0, "mean_k": 5.68, "payload_chars": 2679, "payload_with_names_chars": 17572}
+{"exp": "adaptive-ratio-sweep", "ratio": 0.5, "queries": 534, "recall": 1.0, "mean_k": 4.35, "payload_chars": 2051, "payload_with_names_chars": 16944}
+{"exp": "adaptive-ratio-sweep", "ratio": 0.6, "queries": 534, "recall": 1.0, "mean_k": 3.74, "payload_chars": 1764, "payload_with_names_chars": 16657}
+{"exp": "adaptive-ratio-sweep", "ratio": 0.7, "queries": 534, "recall": 0.9981, "mean_k": 3.47, "payload_chars": 1637, "payload_with_names_chars": 16530}
+{"exp": "adaptive-ratio-sweep", "ratio": 0.8, "queries": 534, "recall": 0.9925, "mean_k": 3.29, "payload_chars": 1550, "payload_with_names_chars": 16443}

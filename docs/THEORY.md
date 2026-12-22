@@ -78,12 +78,22 @@ K adaptativo (descripciones completas, BM25):
 | ratio ≥ 0,3·máx | 100 % | 9,2 | 4.352 chars |
 | masa 90 % | 100 % | 40 | 18.853 chars |
 
-La estrategia ganadora muestra solo las descripciones cuyo score supera la mitad del mejor: en promedio 6, y recupera el 100 % de este conjunto de consultas.
+Barrido del umbral (nombres de todas incluidas):
+
+| ratio | recall | K medio | payload total |
+|---|---:|---:|---:|
+| 0,4 | 100 % | 5,68 | 17.572 chars (~4.393 tok) |
+| 0,5 | 100 % | 4,35 | 16.944 chars (~4.236 tok) |
+| **0,6** | **100 %** | **3,74** | **16.657 chars (~4.164 tok)** |
+| 0,7 | 99,8 % | 3,47 | 16.530 chars (~4.132 tok) |
+| 0,8 | 99,2 % | 3,29 | 16.443 chars (~4.111 tok) |
+
+Umbral recomendado: **0,6**. Por debajo se paga contexto de más sin ganar recall; por encima empieza a perderlo. La estrategia ganadora muestra solo las descripciones cuyo score supera el 60 % del mejor: en promedio 3,7, con el 100 % de este conjunto de consultas.
 
 ## 6. Arquitectura recomendada
 
 1. Mantener **todos los ids** en el listado (invocabilidad total, ~3,7k tokens).
-2. Añadir las **descripciones completas de las top-K** según BM25 sobre el mensaje del usuario, con **K adaptativo** (score ≥ 0,5·máximo): recall 100 % con K medio 6,1 (~720 tokens). K fijo 10–20 como alternativa conservadora (99,3–99,8 %).
+2. Añadir las **descripciones completas de las top-K** según BM25 sobre el mensaje del usuario, con **K adaptativo** (score ≥ 0,6·máximo): recall 100 % con K medio 3,7. Con todos los nombres incluidos, el contexto base total es ~4,2k tokens. K fijo 10–20 como alternativa conservadora (99,3–99,8 %).
 3. Dejar el **índice completo** accesible con `grep`/`search` como respaldo: el 0,2–0,7 % restante se recupera bajo demanda.
 4. **No** usar embeddings estáticos para la primera etapa ni RM3 ni rerank semántico con estos modelos: empeoran.
 
